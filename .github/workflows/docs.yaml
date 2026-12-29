@@ -12,39 +12,40 @@ jobs:
     steps:
     # need the repo checked out
     - name: checkout repo
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     # need python
     - name: setup python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.10'
     - run: pip install requests PyYAML
 
     # fetch the Verilog from Wokwi API
     - name: fetch Verilog and build config
-      run: ./configure.py --check-docs
+      run: python configure.py --check-docs
 
     # pandoc deps
     - name: Pandoc deps
-      run: | 
+      run: |
         sudo apt-get update -y
         sudo apt-get install -y pandoc texlive-xetex
 
     # fetch the Verilog from Wokwi API
     - name: build datasheet
-      run: ./configure.py --build-pdf
+      run: python configure.py --build-pdf
 
     # make an artifact
     - name: upload artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
           name: docs
           path: info.yaml
 
     # archive the PDF
     - name: Archive PDF
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
           name: PDF
           path: datasheet.pdf
+          if-no-files-found: error
